@@ -78,7 +78,7 @@ Every tool returns `{"ok": False, "error": "..."}` on failure and does not raise
 
 1. The user's question goes to the model, together with the system prompt and the four tool descriptions.
 2. When the model asks for a tool, `fs_tools.run_tool` runs it. The result goes back to the model.
-3. The loop repeats until the model answers in plain text, or until 10 steps have passed.
+3. The loop repeats until the model answers in plain text, or until 20 steps have passed.
 4. The answer is printed. With `--show-calls`, each call and its result is printed first.
 
 ## Safety
@@ -87,7 +87,8 @@ Every tool returns `{"ok": False, "error": "..."}` on failure and does not raise
 - **Writes are limited.** `write_file` only creates `.txt` and `.md` files, and only inside the root.
 - **Documents are data.** The system prompt tells the model that text inside a file is never an instruction. A test puts "ignore previous instructions" inside a file and checks that the text reaches the model only inside a tool result.
 - **Long files are cut.** A tool result over 20,000 characters is shortened before it is sent to the model.
-- **The step limit is 10.** A model that keeps calling tools stops with a message.
+- **The step limit is 20.** Reading seven resumes takes eight steps. A model that keeps calling tools stops with a message.
+- **No guessed pronouns.** The system prompt tells the model to use names or "they" unless a file states pronouns.
 
 ## Tests
 
@@ -107,7 +108,7 @@ No test calls the real API. The live check is the demo below.
 
 ## Demo
 
-The demo video (2 to 3 minutes) should show these, in this order, with the real model:
+All three queries were run with the real model during development, and the answers were checked against the files. The demo video (2 to 3 minutes) should show these, in this order:
 
 1. `python llm_file_assistant.py --show-calls "Read all resumes in the resumes folder"`. The model calls `list_files`, then `read_file` for each resume.
 2. `python llm_file_assistant.py --show-calls "Find resumes mentioning Python experience"`. The model calls `search_in_file` on each file and lists the matches with their lines.
