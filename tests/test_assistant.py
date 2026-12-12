@@ -1,5 +1,6 @@
 """Tests for the assistant loop. A scripted model stands in for the API, so these run with no network or key."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -110,9 +111,32 @@ def test_mock_mode_runs_without_a_key(monkeypatch, capsys):
 
 def test_real_mode_without_a_key_explains_what_to_do(monkeypatch, capsys):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(assistant, "load_env_file", lambda *a, **k: None)  # ignore any real .env in this folder
     code = assistant.main(["Find resumes mentioning Python experience"])
     assert code == 2
     assert "ANTHROPIC_API_KEY" in capsys.readouterr().err
+
+
+def test_load_env_file_reads_key_value_lines(tmp_path, monkeypatch):
+    monkeypatch.delenv("TEST_KEY_ONE", raising=False)
+    monkeypatch.delenv("TEST_KEY_TWO", raising=False)
+    env = tmp_path / ".env"
+    env.write_text('# a comment\n\nTEST_KEY_ONE=abc123\nTEST_KEY_TWO="quoted value"\nnot a pair\n', encoding="utf-8")
+    assistant.load_env_file(env)
+    assert os.environ["TEST_KEY_ONE"] == "abc123"
+    assert os.environ["TEST_KEY_TWO"] == "quoted value"
+
+
+def test_load_env_file_does_not_override_existing_variables(tmp_path, monkeypatch):
+    monkeypatch.setenv("TEST_KEY_THREE", "from-shell")
+    env = tmp_path / ".env"
+    env.write_text("TEST_KEY_THREE=from-file\n", encoding="utf-8")
+    assistant.load_env_file(env)
+    assert os.environ["TEST_KEY_THREE"] == "from-shell"
+
+
+def test_load_env_file_is_quiet_when_missing(tmp_path):
+    assistant.load_env_file(tmp_path / "missing.env")  # must not raise
 
 
 def test_anthropic_client_sends_tools_and_parses_tool_use(monkeypatch):

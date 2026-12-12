@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
@@ -42,6 +43,26 @@ Rules:
 - Say which files you used in your answer.
 - Refer to people by name, or as "they", unless the file itself states their pronouns. Never guess pronouns.
 - If a tool returns an error, tell the user what went wrong."""
+
+
+ENV_FILE = Path(__file__).resolve().parent / ".env"
+
+
+def load_env_file(path: Path = ENV_FILE) -> None:
+    """Reads KEY=VALUE lines from the project's .env file into the environment.
+
+    Variables that are already set are left alone. The file is git-ignored, so the key never reaches GitHub.
+    This works the same in Command Prompt, PowerShell and the VS Code terminal.
+    """
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key.strip(), value)
 
 
 class LLMClient(Protocol):
@@ -144,12 +165,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--show-calls", action="store_true", help="Print each tool call and its result")
     args = parser.parse_args(argv)
 
+    load_env_file()
     if args.mock:
         llm: LLMClient = _mock_llm()
     else:
         key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
         if not key:
-            print("Set ANTHROPIC_API_KEY, or use --mock to run without a key.", file=sys.stderr)
+            print("No ANTHROPIC_API_KEY found. Add it to the .env file in this folder, or use --mock.", file=sys.stderr)
             return 2
         llm = AnthropicClient(key, os.environ.get("LLM_MODEL", DEFAULT_MODEL))
 

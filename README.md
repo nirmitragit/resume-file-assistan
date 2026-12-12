@@ -31,13 +31,17 @@ pip install -r requirements.txt
 
 The sample resumes are already in `sample_data/resumes/`. To make them again, run `python scripts/make_sample_data.py`.
 
-To use the real model, set your Anthropic API key. Keep it out of the project folder and out of git:
+To use the real model, put your Anthropic API key in a file called `.env` in the project folder. The assistant reads it automatically, so you don't need to set anything in the terminal.
 
-```powershell
-$env:ANTHROPIC_API_KEY = "your-key-here"
-```
+1. Copy `.env.example` to `.env`.
+2. Paste your key after `ANTHROPIC_API_KEY=`, with no spaces and no quotes.
+3. Save the file.
 
-The model defaults to `claude-haiku-5-5`. Change it with `$env:LLM_MODEL`.
+`.env` is listed in `.gitignore`, so the key is not committed. Keep it that way. Don't paste the key into a chat or a screenshot.
+
+The model defaults to `claude-haiku-5-5`. Change it with `LLM_MODEL` in `.env`.
+
+Command Prompt and PowerShell both work. `$env:...` is PowerShell-only, and you don't need it.
 
 ## Usage
 
