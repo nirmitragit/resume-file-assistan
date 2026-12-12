@@ -1,0 +1,5 @@
+Meera Iyer | meera.iyer@example.com | +91 98000 00014
+Summary: Machine learning engineer. Computer vision and NLP.
+Experience: ML Engineer, Woodgrove AI (2021-2024). Trained image classifiers in PyTorch. Python 8 years.
+Education: M.Sc. Computer Science, IIT Madras (2019).
+Skills: Python, PyTorch, OpenCV, Spark, MLflow

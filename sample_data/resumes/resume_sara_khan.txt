@@ -1,0 +1,5 @@
+Sara Khan | sara.khan@example.com | +91 98000 00016
+Summary: Recent graduate, learning to code.
+Education: B.Tech Information Technology (2024). Coursework included an introduction to programming.
+Projects: Built a small expense tracker and a web scraper in Python (self-taught, 1 year).
+Skills: Python, HTML, Git

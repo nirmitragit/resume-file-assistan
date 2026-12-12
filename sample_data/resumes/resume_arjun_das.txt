@@ -1,0 +1,5 @@
+Arjun Das | arjun.das@example.com | +91 98000 00015
+Summary: Frontend developer.
+Experience: Frontend Developer, Proseware Labs (2021-2024). React and TypeScript dashboards.
+Experience: Intern, Lucerne Studio (2020). HTML, CSS and JavaScript.
+Skills: JavaScript, TypeScript, React, CSS, Figma
